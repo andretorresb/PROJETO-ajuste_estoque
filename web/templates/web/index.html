@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#ff6b00" />
+
+  <title>Ajuste de Estoque</title>
+  {% load static %}
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="{% static 'manifest.json' %}" />
+  
+  <!-- Favicons -->
+  <link rel="icon" href="{% static 'icon-192x192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'icon-192x192.png' %}">
+  <link rel="apple-touch-icon-precomposed" href="{% static 'icon-192x192.png' %}">
+
+  <link rel="icon" sizes="192x192" href="{% static 'icon-192x192.png' %}" type="image/png" />
+  <link rel="icon" sizes="512x512" href="{% static 'icon-512x512.png' %}" type="image/png" />
+
+  
+  <style>
+    :root{
+      --gap:16px;
+      --radius:12px;
+      --border:#ddd;
+      --muted:#666;
+      --ok:#0a7;
+      --err:#b00;
+      --primary:#ff6b00;
+      --light:#fff;
+      --primary-dark:#e55a00;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;
+      margin:0;
+      padding:32px 16px;
+      line-height:1.35;
+      background:linear-gradient(135deg, #ffb347, #ff6b00);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .app-shell{
+      width:100%;
+      max-width:420px;
+      background:#fff;
+      border-radius:32px;
+      box-shadow:0 25px 60px rgba(28,16,65,0.35);
+      padding:24px 20px 40px;
+    }
+
+    .container { max-width: 100%; margin: 0; }
+    .row{display:flex; flex-direction:column; gap:var(--gap);}
+    .col{width:100%}
+
+    input,button,select{
+      font-size:16px;
+      padding:12px;
+      height:44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    input,select{width:100%}
+
+    .rowline{display:flex; gap:8px; align-items:center; flex-wrap: wrap;}
+
+    .btn{
+      border:1px solid var(--primary);
+      border-radius:var(--radius);
+      background:var(--primary);
+      color:var(--light);
+      cursor:pointer;
+      min-width:110px;
+      font-weight:500;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover{background: var(--primary-dark);}
+    .btn.light{background:var(--light);color:var(--primary); border-color: var(--primary);}
+    .btn.light:hover{background:#fff8f0;}
+    .btn:active{transform:scale(.98)}
+
+    /* Botão Suporte com estilo consistente */
+    .btn-support {
+      background: var(--primary);
+      color: var(--light);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-support:hover {
+      background: var(--primary-dark);
+    }
+
+    ul{
+      list-style:none; padding:0; margin:10px 0 0;
+      max-height: 45vh; overflow:auto;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background: var(--light);
+    }
+    li{padding:12px; border-bottom:1px solid #eee; cursor:pointer; transition: background 0.2s ease;}
+    li:hover{background:#f8f9fa;}
+    li:last-child{border-bottom:0}
+
+  /* compact product list item styles to match mock */
+  .product-title{font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:0.2px}
+  .product-sub{color:var(--muted); font-size:13px; margin-top:6px}
+  .stock-link{color:#067; margin-top:8px; font-size:13px; display:inline-block}
+
+    .muted{color:var(--muted)}
+    .ok{color:var(--ok); font-weight:600}
+    .err{color:var(--err); font-weight:600}
+
+    .small-btn{padding:8px 12px; height:auto; border-radius:8px; font-size:14px; min-width:0; cursor:pointer}
+
+    /*botao de usuario logado*/
+    .btn:hover{background: var(--primary-dark);}
+    .badge-current{background:var(--light);color:var(--primary); border-color: var(--primary);}
+    .badge-current:hover{background:#fff8f0;}
+    .btn:active{transform:scale(.98);}
+
+    .header{
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:20px; flex-wrap:wrap; gap:12px;
+      background:white; padding:16px; border-radius:var(--radius);
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    }
+    .header-title{display:flex; align-items:center; gap:12px;}
+    .logo-section{display:flex; align-items:center; gap:12px;}
+    .logo{
+      width:40px; height:40px; border-radius:8px; 
+      display:flex; align-items:center; justify-content:center; 
+      overflow:hidden; background:#ffffff;
+    }
+    .logo img{width:100%; height:100%; object-fit:contain;}
+    .logo-fallback{
+      color:white; font-size:24px; font-weight:bold;
+      display:none;
+    }
+    .company-info{display:flex; flex-direction:column;}
+    .company-name{font-size:14px; color:var(--muted); font-weight:500;}
+    .app-title{font-size:20px; font-weight:700; color:var(--primary); margin:0;}
+
+    .user-area{display:flex; align-items:center; gap:8px;}
+
+    .search-section{
+      background: var(--light); padding: 16px; border-radius: var(--radius);
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+
+  /* Modern search + filters styles */
+  .search-top{display:flex; gap:12px; align-items:center; margin-bottom:12px}
+  .search-input-wrap{position:relative; flex:1}
+  .search-top input[type=search]{width:100%; padding:12px 44px 12px 14px; border-radius:12px; border:1px solid #e9e6f6; box-shadow:0 6px 18px rgba(229,90,0,0.06); font-size:16px}
+  .btn.primary{background:linear-gradient(90deg,#e55a00,#ffa339); border:none; color:white; padding:12px 18px; border-radius:12px}
+  .search-btn{position:absolute; right:6px; top:50%; transform:translateY(-50%); height:36px; width:36px; padding:0; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(229,90,0,0.08);}
+  .search-btn svg{width:18px; height:18px; fill:white}
+  .filters summary{list-style:none; -webkit-appearance:none; appearance:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; color:#fff; background:linear-gradient(90deg,#e55a00,#ffa339); font-weight:700}
+  .filters summary::-webkit-details-marker{display:none}
+  .filters .chev{transition:transform .18s ease; font-size:14px}
+  details[open] .chev{transform:rotate(180deg)}
+
+  /* Products header */
+  .prod-header{display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-radius:10px; background:linear-gradient(90deg,#e55a00,#ffa339); color:#fff; margin:0 0 6px 0}
+  .prod-header .title{font-weight:700; font-size:14px; display:flex; align-items:center; gap:10px}
+  .prod-header .title .icon{width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.08); border-radius:6px}
+  .prod-header .badge{background:#fff; color:#4b2b7a; padding:6px 10px; border-radius:999px; font-weight:700; font-size:12px; box-shadow:0 4px 10px rgba(75,43,122,0.12)}
+  /* ensure header inside list doesn't get li border */
+  #lista > .prod-header{border-bottom:0}
+
+    .overlay{position:fixed; inset:0; background: rgba(0,0,0,0.55);
+      display:flex; align-items:center; justify-content:center; z-index:9999; padding: 20px;}
+    .modal{width:100%; max-width: 400px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 10px 40px rgba(0,0,0,0.4);}
+    .modal h3{margin:0 0 16px 0; font-size:20px; text-align:center; font-weight:600;}
+    .modal .note{color:#666; font-size:14px; margin-bottom:20px; text-align:center; line-height:1.4;}
+    .modal .actions{display:flex; gap:8px; justify-content:center; margin-top:20px;}
+    .modal input, .modal select{height:44px; font-size:16px; padding:8px 12px; margin-bottom: 16px; border: 1px solid #ddd; border-radius: 8px; width: 100%;}
+    .modal label{display:block; margin-bottom:6px; font-weight:500; color:#333;}
+    .modal .err{color:var(--err); margin-top:8px; font-weight:600; text-align:center; font-size:14px;}
+
+    .product-detail{background: var(--light); border-radius: var(--radius); padding: 20px;}
+    .stock-info{background:#f8f9fa; padding:16px; border-radius:var(--radius); margin:16px 0; border-left:4px solid var(--primary);}
+
+    .adjustment-section{margin-top:20px;}
+    .adjustment-actions{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;}
+
+    .quantity-controls{display:flex; gap:12px; align-items:center; margin:20px 0; justify-content:center;}
+    .quantity-btn{
+      width:50px; height:50px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; font-weight:bold; border:2px solid var(--primary);
+      background:var(--light); color:var(--primary); cursor:pointer; transition:all 0.2s ease;
+    }
+    .quantity-btn:hover{background:var(--primary); color:white;}
+
+    input.quantity-display{
+      font-size:24px; font-weight:bold; min-width:60px; text-align:center;
+      padding:8px 12px; border:2px solid var(--border); border-radius:var(--radius);
+      background:var(--light); height:44px; -webkit-appearance:none; appearance:none;
+    }
+    input.quantity-display::-webkit-outer-spin-button,
+    input.quantity-display::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  input.quantity-display[type=number]{appearance:textfield; -moz-appearance:textfield;}
+
+    .validation-error{color:var(--err); font-size:12px; margin-top:4px; display:none; font-weight:500;}
+    .search-section .rowline{align-items:flex-start;}
+    .field-group{display:flex; flex-direction:column;}
+    .field-group label{font-weight:600; color:#333; margin-bottom:4px; font-size:14px;}
+    .empresa-error{color:var(--err); font-size:12px; margin-top:4px; display:none; font-weight:500;}
+
+    @media (max-width: 768px){
+      body{
+        padding:0;
+        align-items:stretch;
+      }
+      .app-shell{
+        max-width:100%;
+        border-radius:0;
+        min-height:100vh;
+        box-shadow:none;
+      }
+      .container{
+        padding:24px 16px 40px;
+      }
+      .modal{width:100%; max-width:none; margin:0; border-radius:16px;}
+      .overlay{padding:16px; align-items:flex-start; padding-top:20%;}
+      .header{flex-direction:column; align-items:stretch; text-align:center; gap:16px;}
+      .header-title{flex-direction:column; gap:8px;}
+      .logo-section{justify-content:center;}
+      .user-area{justify-content:center; margin-top:8px;}
+      .rowline{flex-direction:column;}
+      .rowline > *{width:100%;}
+      .adjustment-actions{flex-direction:column;}
+      .adjustment-actions .btn{width:100%;}
+      .quantity-controls{gap:8px;}
+      .quantity-btn{width:44px; height:44px; font-size:18px;}
+      input.quantity-display{font-size:20px; min-width:50px;}
+      #empresa{width:100% !important; max-width:100%; font-size:14px;}
+      .search-section > div:first-child{flex-direction:column; align-items:stretch !important;}
+      .search-section > div:first-child label{margin-bottom:6px;}
+      .field-group{width:100%;}
+    }
+
+    a,button{-webkit-tap-highlight-color:transparent}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-title">
+        <div class="logo-section">
+          <div class="logo">
+            <img src="{% static 'logo.webp' %}" alt="Ello Tecnologia" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <span class="logo-fallback">E</span>
+          </div>
+          <div class="company-info">
+            <div class="company-name">Ello Tecnologia</div>
+            <h1 class="app-title">Ajuste de estoque</h1>
+          </div>
+        </div>  
+      </div>
+      <div class="user-area">
+        <a href="/lotes/" class="btn light small-btn">
+          <i class="fas fa-boxes" ></i> Inventários
+        </a>
+        <span id="currentUserBadge" class="btn light small-btn" style="display:none"></span>
+        <button id="btnLogoutTop" class="btn light small-btn" style="display:none;">Sair</button>
+        <button id="btnOpenLogin" class="btn light small-btn">Entrar</button>
+        <button id="btnInstall" class="btn light small-btn" style="display:none">Instalar app</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- BUSCA -->
+      <div class="col">
+        <div class="search-section">
+          <!-- Top search (prominent) -->
+          <div class="search-top">
+            <div class="search-input-wrap">
+              <input id="q" type="search" placeholder="Digite para buscar..." aria-label="Pesquisar produtos" />
+              <button id="btnBuscar" class="btn primary search-btn" type="button" aria-label="Buscar">
+                <!-- magnifying glass icon -->
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact filter header with expandable advanced filters -->
+          <details class="filters">
+            <summary>Filtros Avançados <span class="chev">▴</span></summary>
+
+            <div style="padding:12px 0">
+              <div class="field-group">
+                <label for="empresa" style="font-weight:600; color:#333">Empresa</label>
+                <select id="empresa" style="font-weight:600; font-size:16px">
+                  <option value="">Carregando empresas...</option>
+                </select>
+                <div id="empresaError" class="empresa-error">Selecione uma empresa para buscar produtos</div>
+              </div>
+
+              <div class="rowline" style="gap:12px; margin-top:12px;">
+                <!-- Almoxarifado -->
+                <div class="field-group">
+                  <label for="almoxarifado">Almoxarifado</label>
+                  <select id="almoxarifado" style="font-weight:600">
+                    <option value="">Selecione almoxarifado...</option>
+                  </select>
+                  <div style="margin-top:6px;font-size:13px" class="muted"><small id="almoxSummary">Selecione um almoxarifado</small></div>
+                  <div id="almoxError" class="validation-error">Selecione um almoxarifado para buscar produtos</div>
+                </div>
+
+                <!-- Filtro de busca -->
+                <div class="field-group">
+                  <label for="searchMode">Tipo de busca</label>
+                  <select id="searchMode" title="Filtro de busca" style="font-weight:600">
+                    <option value="auto">Sem Filtro</option>
+                    <option value="id">ID</option>
+                    <option value="codb">Código de Barras</option>
+                    <option value="desc">Descrição</option>
+                  </select>
+                </div>
+
+              </div>
+
+              <div class="muted" style="margin-top:8px; font-size:14px">
+                
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <ul id="lista">
+          <li id="produtosHeader" class="prod-header" style="display:none; list-style:none; border-bottom:0; margin-bottom:6px;">
+            <div class="title"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white"><path d="M3 7.2v9.6c0 .5.3.9.7 1.1l7 3.9c.4.2.9.2 1.3 0l7-3.9c.4-.2.7-.6.7-1.1V7.2c0-.5-.3-.9-.7-1.1l-7-3.9c-.4-.2-.9-.2-1.3 0l-7 3.9c-.4.2-.7.6-.7 1.1zM12 3.1l6 3.3-6 3.3-6-3.3 6-3.3zM12 21.9l-6-3.3V11.3l6 3.3v7.3zM20 18.6l-6 3.3V14.6l6-3.3v7.3z"/></svg></span>Produtos</div>
+            <div class="badge" id="produtosCount">0 itens</div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- DETALHE + AJUSTE -->
+      <div class="col">
+        <div class="product-detail">
+          <div id="detalhe" class="muted"></div>
+          <div id="ajuste" style="display:none">
+            <hr style="margin:20px 0">
+            <div class="adjustment-section">
+              <h3 style="margin: 0 0 16px 0; font-size: 18px; text-align: center;">Ajuste de Quantidade</h3>
+              <div class="quantity-controls">
+                <button id="btnDecrease" class="quantity-btn" type="button">−</button>
+                <input id="quantityDisplay" class="quantity-display" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="Quantidade" />
+                <button id="btnIncrease" class="quantity-btn" type="button">+</button>
+              </div>
+              <div class="adjustment-actions">
+                <button id="btnAdd" class="btn">Adicionar</button>
+                <button id="btnRem" class="btn light">Remover</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Login -->
+    <div id="loginOverlay" class="overlay" style="display:none">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <h3 id="loginTitle">Login</h3>
+        <div class="note">Informe usuário e senha (somente usuários ATIVOS)</div>
+        <div>
+          <label for="modalUsuario">Usuário</label>
+          <select id="modalUsuario">
+            <option value="">Carregando usuários…</option>
+          </select>
+        </div>
+        <div>
+          <label for="modalSenha">Senha</label>
+          <input id="modalSenha" type="password" placeholder="Digite sua senha" autocomplete="current-password">
+        </div>
+        <div id="loginError" class="err" style="display:none"></div>
+        <div class="actions">
+          <button id="btnCancelLogin" class="btn light">Cancelar</button>
+          <button id="btnModalLogin" class="btn">Entrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Quantidade -->
+  <div id="qtyOverlay" class="overlay" style="display:none">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qtyTitle">
+      <h3 id="qtyTitle">Confirmar quantidade</h3>
+      <div id="qtyNote" class="note" style="margin-bottom:8px;text-align:center"></div>
+      <div style="text-align:center;margin-top:8px">
+        <button id="qtyCancel" class="btn light small-btn">Cancelar</button>
+        <button id="qtyConfirm" class="btn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Produto / Ajuste (popup) -->
+  <div id="productOverlay" class="overlay" style="display:none">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="prodTitle">
+      <h3 id="prodTitle">Produto</h3>
+      <div id="prodNote" class="note" style="margin-bottom:8px;text-align:center"></div>
+      <div id="prodDetailArea" style="margin-top:8px">
+        <!-- será preenchido dinamicamente -->
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button id="prodCancel" class="btn light small-btn">Fechar</button>
+        <button id="prodAdd" class="btn">Adicionar</button>
+        <button id="prodRem" class="btn light">Remover</button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+  </div>
+
+<script>
+/* ====== CONFIG ====== */
+const API_BASE       = `${location.origin}/api/estoque`;
+const USERS_API      = `${location.origin}/api/usuarios/`;
+const USERS_AUTH_API = `${location.origin}/api/usuarios/auth/`;
+const EMPRESAS_API   = `${location.origin}/api/empresas/`;
+const ALMOX_API      = `${location.origin}/api/estoque/almoxarifados`;
+
+/* ====== ELEMENTS ====== */
+const almoxSelect     = document.getElementById('almoxarifado');
+const almoxError      = document.getElementById('almoxError');
+const empresaSelect   = document.getElementById('empresa');
+const empresaError    = document.getElementById('empresaError');
+const lista           = document.getElementById('lista');
+const q               = document.getElementById('q');
+const detalhe         = document.getElementById('detalhe');
+const ajusteBox       = document.getElementById('ajuste');
+const quantityDisplay = document.getElementById('quantityDisplay');
+const searchMode      = document.getElementById('searchMode');
+
+// login/ui
+const loginOverlay     = document.getElementById('loginOverlay');
+const modalUsuario     = document.getElementById('modalUsuario');
+const modalSenha       = document.getElementById('modalSenha');
+const btnModalLogin    = document.getElementById('btnModalLogin');
+const btnCancelLogin   = document.getElementById('btnCancelLogin');
+const loginError       = document.getElementById('loginError');
+const currentUserBadge = document.getElementById('currentUserBadge');
+const btnOpenLogin     = document.getElementById('btnOpenLogin');
+const btnLogoutTop     = document.getElementById('btnLogoutTop');
+
+// quantidade / lote
+const btnIncrease = document.getElementById('btnIncrease');
+const btnDecrease = document.getElementById('btnDecrease');
+const btnAdd      = document.getElementById('btnAdd');
+const btnRem      = document.getElementById('btnRem');
+const btnBuscar   = document.getElementById('btnBuscar');
+
+/* ====== STATE ====== */
+let produtoSel      = null;
+let quantidadeAtual = 1;
+const pendingItems  = JSON.parse(localStorage.getItem('ajuste_pending') || '[]');
+
+/* ====== VALIDAÇÃO ====== */
+function validateEmpresa() {
+  const empresaValue = empresaSelect.value;
+  if (!empresaValue) { empresaError.style.display = 'block'; return false; }
+  empresaError.style.display = 'none'; return true;
+}
+function validateAlmoxarifado() {
+  // aceitar apenas um almox: válido se um valor selecionado
+  const val = almoxSelect.value;
+  if (!val || val==='') { almoxError.style.display = 'block'; return false; }
+  almoxError.style.display = 'none'; return true;
+}
+function validateSearch() {
+  const empresaValid = validateEmpresa();
+  const almoxValid = validateAlmoxarifado();
+  return empresaValid && almoxValid;
+}
+
+/* ====== HELPERS ====== */
+const fmt = n => (Math.round((Number(n)||0)*100)/100).toFixed(2).replace('.', ',');
+
+function setCurrentUser(id, label) {
+  if (id) {
+    localStorage.setItem('ajuste_usuario_id', String(id));
+    localStorage.setItem('ajuste_usuario_label', label);
+    currentUserBadge.textContent = label;
+    currentUserBadge.style.display = '';
+    btnLogoutTop.style.display = '';
+    btnOpenLogin.style.display = 'none';
+  } else {
+    localStorage.removeItem('ajuste_usuario_id');
+    localStorage.removeItem('ajuste_usuario_label');
+    currentUserBadge.style.display = 'none';
+    btnLogoutTop.style.display = 'none';
+    btnOpenLogin.style.display = '';
+  }
+}
+// Helpers to open/close the advanced filters panel
+function openFilters(){ try{ const f=document.querySelector('.filters'); if(f && !f.hasAttribute('open')) f.setAttribute('open',''); const first = document.getElementById('empresa')||document.getElementById('almoxarifado'); if(first) first.focus(); }catch(e){} }
+function closeFilters(){ try{ const f=document.querySelector('.filters'); if(f && f.hasAttribute('open')) f.removeAttribute('open'); }catch(e){} }
+function getSavedUser(){
+  const id = localStorage.getItem('ajuste_usuario_id');
+  const label = localStorage.getItem('ajuste_usuario_label');
+  return id ? { id, label } : null;
+}
+
+/* ====== PENDING UI ====== */
+function ensurePendingUI(){
+  if (document.getElementById('pendingBox')) return;
+  const container = document.createElement('div');
+  container.id = 'pendingBox';
+  container.style.marginTop = '16px';
+  container.innerHTML = `
+    <h4 style="margin:0 0 8px 0">Itens pendentes</h4>
+    <ul id="pendingList" style="padding-left:12px; margin:0"></ul>
+    <div id="pendingMsg" style="margin-top:8px; min-height:20px;"></div>
+    <div style="margin-top:12px; display:flex; gap:8px">
+      <button id="btnConfirmLote" class="btn" style="display:none">Confirmar envio</button>
+      <button id="btnClearPending" class="btn light" style="display:none">Limpar</button>
+    </div>`;
+  ajusteBox.parentNode.appendChild(container);
+  document.getElementById('btnConfirmLote').addEventListener('click', confirmarLote);
+  document.getElementById('btnClearPending').addEventListener('click', ()=>{ pendingItems.length=0; renderPending(); });
+}
+function renderPending(){
+  ensurePendingUI();
+  const list = document.getElementById('pendingList');
+  const btnC = document.getElementById('btnConfirmLote');
+  const btnL = document.getElementById('btnClearPending');
+  if (!pendingItems.length) {
+    list.innerHTML = '<li class="muted">Nenhum item pendente.</li>';
+    btnC.style.display = 'none'; btnL.style.display = 'none';
+    try{ localStorage.removeItem('ajuste_pending'); }catch(e){}
+    return;
+  }
+  btnC.style.display=''; btnL.style.display='';
+  list.innerHTML = '';
+  pendingItems.forEach((it,i)=>{
+    const li = document.createElement('li');
+    li.style.display='flex'; li.style.justifyContent='space-between';
+    li.innerHTML = `<div><strong>${it.descricao}</strong>
+      <div class="muted" style="font-size:13px">#${it.idproduto} • Quantidade: ${it.delta}</div></div>`;
+    const rm = document.createElement('button');
+    rm.className='btn light small-btn'; rm.textContent='✖';
+    rm.onclick = ()=>{ pendingItems.splice(i,1); renderPending(); };
+    li.appendChild(rm); list.appendChild(li);
+  });
+  try{ localStorage.setItem('ajuste_pending', JSON.stringify(pendingItems)); }catch(e){}
+  // after items are rendered, scroll pending area into view so user sees the list
+  try{
+    const box = document.getElementById('pendingBox');
+    if (box) box.scrollIntoView({behavior:'smooth', block:'start'});
+    const btnC = document.getElementById('btnConfirmLote'); if (btnC) btnC.focus();
+  }catch(e){}
+}
+
+/* ====== LOGIN ====== */
+async function carregarUsuariosModal(){
+  modalUsuario.innerHTML = '<option>Carregando...</option>';
+  try {
+    const r = await fetch(USERS_API); const js = await r.json();
+    modalUsuario.innerHTML = '<option value="">Selecione usuário…</option>';
+    (js.results||js).forEach(u=>{
+      const id = u.id||u.IDUSUARIO||u.idusuario;
+      const name = u.nome||u.username||u.NOME||String(id);
+      const opt = document.createElement('option');
+      opt.value=id; opt.textContent=name; opt.dataset.label=name;
+      modalUsuario.appendChild(opt);
+    });
+    const saved = getSavedUser(); if (saved) modalUsuario.value=saved.id;
+  } catch {
+    modalUsuario.innerHTML='<option>(erro ao carregar)</option>';
+  }
+}
+async function tryServerAuth(payload){
+  const r = await fetch(USERS_AUTH_API,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  });
+  if (!r.ok) return { ok:false, status:r.status, message:(await r.json()).detail };
+  const js = await r.json();
+  return js.ok ? { ok:true, data:js } : { ok:false, status:401 };
+}
+async function doLogin(){
+  loginError.style.display='none';
+  const sel = modalUsuario.selectedOptions[0];
+  const id = sel.value, lbl = sel.dataset.label, pwd = modalSenha.value;
+  if (!id||!pwd){
+    loginError.textContent='Usuário e senha são obrigatórios';
+    loginError.style.display=''; return;
+  }
+  btnModalLogin.disabled=true;
+  const auth = await tryServerAuth({ username:id,password:pwd });
+  btnModalLogin.disabled=false;
+  if (auth.ok){
+    setCurrentUser(auth.data.id, auth.data.nome||auth.data.username||lbl);
+    hideLoginModal();
+  } else {
+    loginError.textContent= auth.status===401
+      ? 'Credenciais inválidas'
+      : auth.message||'Erro no login';
+    loginError.style.display='';
+  }
+}
+function showLoginModal(){
+  loginError.style.display='none'; modalSenha.value=''; loginOverlay.style.display='';
+}
+function hideLoginModal(){ loginOverlay.style.display='none'; }
+function logoutAndShowLogin(){
+  setCurrentUser(null);
+  carregarUsuariosModal().then(showLoginModal);
+}
+
+/* ====== QUANTIDADE ====== */
+function updateQuantityDisplay(){ quantityDisplay.value = String(quantidadeAtual); }
+function getQuantityFromInput(){
+  const raw = String(quantityDisplay.value || '').replace(/[^\d]/g,'');
+  const n = parseInt(raw, 10);
+  quantidadeAtual = Math.max(1, isNaN(n) ? 1 : n);
+  updateQuantityDisplay();
+  return quantidadeAtual;
+}
+function increaseQuantity(){ getQuantityFromInput(); quantidadeAtual++; updateQuantityDisplay(); }
+function decreaseQuantity(){ getQuantityFromInput(); if (quantidadeAtual>1) quantidadeAtual--; updateQuantityDisplay(); }
+
+quantityDisplay.addEventListener('input',()=>{ quantityDisplay.value=quantityDisplay.value.replace(/[^\d]/g,''); });
+quantityDisplay.addEventListener('blur',getQuantityFromInput);
+quantityDisplay.addEventListener('keydown',e=>{ if (e.key==='Enter'){ e.preventDefault(); btnAdd.focus(); }});
+
+// Quantity confirm modal handlers
+const qtyOverlay = document.getElementById('qtyOverlay');
+const qtyNote = document.getElementById('qtyNote');
+const qtyCancel = document.getElementById('qtyCancel');
+const qtyConfirm = document.getElementById('qtyConfirm');
+let _qtyAction = null; // 'add' or 'rem'
+function showQuantityConfirm(action){
+  _qtyAction = action;
+  const qv = getQuantityFromInput();
+  const prod = produtoSel ? produtoSel.descricao : '';
+  qtyNote.textContent = `${action==='add' ? 'Adicionar' : 'Remover'} ${qv} x ${prod}`;
+  qtyOverlay.style.display = '';
+}
+function hideQuantityConfirm(){ qtyOverlay.style.display='none'; _qtyAction=null; }
+qtyCancel.addEventListener('click', ()=>{ hideQuantityConfirm(); });
+qtyOverlay.addEventListener('click', e=>{ if (e.target===qtyOverlay) hideQuantityConfirm(); });
+qtyConfirm.addEventListener('click', ()=>{
+  if (!_qtyAction) return hideQuantityConfirm();
+  const delta = (_qtyAction==='add') ? getQuantityFromInput() : -getQuantityFromInput();
+  pendingItems.push({ idproduto:produtoSel.idproduto, descricao:produtoSel.descricao, delta });
+  renderPending();
+  // limpa form
+  q.value=''; produtoSel=null;
+  detalhe.innerHTML='<div class="muted">Selecione um produto à esquerda…</div>';
+  ajusteBox.style.display='none';
+  quantidadeAtual=1; updateQuantityDisplay();
+  hideQuantityConfirm();
+});
+
+// Product popup handlers
+const productOverlay = document.getElementById('productOverlay');
+const prodTitle = document.getElementById('prodTitle');
+const prodNote = document.getElementById('prodNote');
+const prodDetailArea = document.getElementById('prodDetailArea');
+const prodCancel = document.getElementById('prodCancel');
+const prodAdd = document.getElementById('prodAdd');
+const prodRem = document.getElementById('prodRem');
+
+function renderProductDetail(p){
+  // Render a small version of the product detail + quantity controls
+  prodTitle.textContent = p.descricao || 'Produto';
+  prodNote.textContent = `#${p.idproduto} • ${p.codbarras||'-'}`;
+  // calcular estoques: total e contábil (almox atual = seleção única)
+  const almoxAtual = almoxSelect.value ? String(almoxSelect.value) : null;
+  const porAlmox = (p.estdisponivel_por_almox || {});
+  const selectedStock = (almoxAtual && porAlmox[almoxAtual] !== undefined) ? porAlmox[almoxAtual] : (p.estdisponivel || 0);
+  prodDetailArea.innerHTML = `
+    <div class="stock-info" style="margin:8px 0">
+      <div>Preço venda: <strong>R$ ${fmt(p.precovenda)}</strong></div>
+      <div>Estoque: <strong id="prodStk">${fmt(selectedStock)}</strong></div>
+      </div>
+    <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px">
+      <button id="popDecrease" class="quantity-btn" type="button">−</button>
+      <input id="popQuantity" class="quantity-display" type="number" min="1" step="1" value="1" inputmode="numeric" />
+      <button id="popIncrease" class="quantity-btn" type="button">+</button>
+    </div>
+  `;
+  // attach local handlers
+  const popQ = document.getElementById('popQuantity');
+  document.getElementById('popIncrease').addEventListener('click', ()=>{ popQ.value = String(Math.max(1, parseInt(popQ.value||'1')+1)); });
+  document.getElementById('popDecrease').addEventListener('click', ()=>{ const v = Math.max(1, (parseInt(popQ.value||'1')-1)); popQ.value = String(v); });
+  popQ.addEventListener('input', ()=>{ popQ.value = popQ.value.replace(/[^\d]/g,''); });
+}
+
+async function openProductPopup(p){
+  // Verifica seleção de empresa/almox antes de abrir o popup
+  if (!validateSearch()) return;
+  // p can be full object or minimal from search; try to fetch fresh detail
+  try{
+  const almox = almoxSelect.value || '';
+  const r = await fetch(`${API_BASE}/produtos/${p.idproduto}/?empresa=${empresaSelect.value}&idalmox=${encodeURIComponent(almox)}`);
+    if (r.ok){
+      const pd = await r.json();
+      produtoSel = pd;
+      renderProductDetail(pd);
+    } else {
+      produtoSel = p;
+      renderProductDetail(p);
+    }
+  }catch(e){ produtoSel = p; renderProductDetail(p); }
+  // (removed provisional stock fetch — we don't show "Estoque (com pendentes)" anymore)
+  productOverlay.style.display='';
+}
+
+function closeProductPopup(){ productOverlay.style.display='none'; }
+prodCancel.addEventListener('click', ()=>{ closeProductPopup(); });
+productOverlay.addEventListener('click', e=>{ if (e.target===productOverlay) closeProductPopup(); });
+
+prodAdd.addEventListener('click', ()=>{
+  const qel = document.getElementById('popQuantity'); if (!produtoSel || !qel) return;
+  const delta = Math.max(1, parseInt(qel.value||'1'));
+  // close popup first so scroll to pending is visible
+  closeProductPopup();
+  pendingItems.push({ idproduto: produtoSel.idproduto, descricao: produtoSel.descricao, delta });
+  renderPending();
+});
+prodRem.addEventListener('click', ()=>{
+  const qel = document.getElementById('popQuantity'); if (!produtoSel || !qel) return;
+  const delta = -Math.max(1, parseInt(qel.value||'1'));
+  // close popup first so scroll to pending is visible
+  closeProductPopup();
+  pendingItems.push({ idproduto: produtoSel.idproduto, descricao: produtoSel.descricao, delta });
+  renderPending();
+});
+
+/* ====== CARREGAR DADOS INICIAIS ====== */
+async function carregarEmpresas(){
+  empresaSelect.innerHTML='<option>Carregando…</option>';
+  try {
+    const r=await fetch(EMPRESAS_API); const js=await r.json();
+    empresaSelect.innerHTML='<option value="">Selecione empresa…</option>';
+    (js.results||js).forEach(emp=>{
+      const c=emp.codigo, lbl=`${c} – ${emp.razaosocial||emp.nome}`;
+      const opt=document.createElement('option'); opt.value=c; opt.textContent=lbl;
+      empresaSelect.appendChild(opt);
+    });
+    // restaurar empresa salva no localStorage, se houver
+    try{
+      const saved = localStorage.getItem('ajuste_empresa');
+      if (saved) {
+        const opt = empresaSelect.querySelector(`option[value="${saved}"]`);
+        if (opt) empresaSelect.value = saved;
+        // Atualiza validação visual após restaurar valor
+        try{ validateEmpresa(); }catch(e){}
+      }
+    }catch(e){}
+  } catch{ empresaSelect.innerHTML='<option>(erro)</option>'; }
+}
+// salvar seleção de empresa para persistir entre páginas
+empresaSelect.addEventListener('change', ()=>{
+  try{ localStorage.setItem('ajuste_empresa', String(empresaSelect.value)); }catch(e){}
+});
+async function carregarAlmoxarifados(){
+  almoxSelect.innerHTML='<option>Carregando…</option>';
+  try {
+    const r=await fetch(ALMOX_API); const js=await r.json();
+    almoxSelect.innerHTML='<option value="">Selecione almoxarifado…</option>';
+    // Only allow selecting the standard almox (1) or the contabil almox (99)
+    (js.results||js).forEach(a=>{
+      const aid = Number(a.idalmox);
+      if (aid !== 1 && aid !== 99) return;
+      const opt=document.createElement('option'); opt.value=aid; opt.textContent=`${aid}`;
+      almoxSelect.appendChild(opt);
+    });
+    try{
+      const saved = localStorage.getItem('ajuste_almox');
+      if (saved){
+        const parts = String(saved).split(',').map(s=>s.trim()).filter(s=>s);
+        const first = String(saved).split(',')[0].trim();
+        const opt = almoxSelect.querySelector(`option[value="${first}"]`);
+        if (opt) opt.selected = true;
+      }
+    }catch(e){}
+    // Atualiza validação visual após restaurar valor
+    try{ validateAlmoxarifado(); }catch(e){}
+    updateAlmoxSummary();
+  } catch{ almoxSelect.innerHTML='<option>(erro)</option>'; }
+}
+// persist almox selection
+almoxSelect.addEventListener('change', ()=>{ 
+  try{ 
+    const val = almoxSelect.value || '';
+    localStorage.setItem('ajuste_almox', String(val)); 
+  }catch(e){}
+  updateAlmoxSummary();
+});
+function updateAlmoxSummary(){
+  const summary = document.getElementById('almoxSummary');
+  if(!summary) return;
+  const val = almoxSelect.value;
+  if(!val) summary.textContent = 'Selecione um almoxarifado';
+  else summary.textContent = 'Almox selecionado: ' + val;
+}
+async function carregarUsuários(){ await carregarUsuariosModal(); }
+
+/* ====== BUSCA PRODUTOS ====== */
+function updateSearchPlaceholder(){
+  const m=searchMode.value;
+  if (m==='id') q.placeholder='Pesquisar por ID…';
+  else if (m==='codb') q.placeholder='Pesquisar por código…';
+  else if (m==='desc') q.placeholder='Pesquisar por descrição…';
+  else q.placeholder='Digite para buscar...';
+}
+async function buscar(){
+  // if required fields missing, open advanced filters and focus the missing control
+  if (!validateSearch()){
+    // open filters so the user can enter empresa/almox
+    openFilters();
+    // focus the first missing field
+    if (!validateEmpresa()){ try{ document.getElementById('empresa').focus(); }catch(e){} }
+    else if (!validateAlmoxarifado()){ try{ document.getElementById('almoxarifado').focus(); }catch(e){} }
+    return;
+  }
+
+  const empresa=empresaSelect.value;
+  const almox = almoxSelect.value || '';
+  let raw=(q.value||'').trim();
+  let modo=searchMode.value, query=raw;
+  if (raw&&modo!=='auto') query=`${modo}:${raw}`;
+  const ps=new URLSearchParams({ query, limit:25, empresa, idalmox:almox });
+  lista.innerHTML='<li>Carregando…</li>';
+  // hide products header while loading
+  try{ document.getElementById('produtosHeader').style.display='none'; }catch(e){}
+  try {
+  const r=await fetch(`${API_BASE}/produtos/?${ps}`);
+    const text = await r.text();
+    let js; try { js = JSON.parse(text); } catch {
+      console.error('Erro ao parsear resposta:', text);
+      lista.innerHTML='<li class="err">Erro na resposta do servidor. Tente novamente.</li>'; return;
+    }
+    const arr=js.results||js;
+    if (!arr.length){ 
+      try{ document.getElementById('produtosHeader').style.display='none'; }catch(e){}
+      lista.innerHTML='<li class="muted">Nenhum produto encontrado.</li>'; return; }
+    // ensure header exists as the first item in the list
+    try{
+      let hdr = document.getElementById('produtosHeader');
+      // if header doesn't exist (was removed by earlier innerHTML) create it
+      if (!hdr){
+        hdr = document.createElement('li');
+        hdr.id = 'produtosHeader'; hdr.className = 'prod-header';
+        hdr.style.listStyle = 'none'; hdr.style.borderBottom = '0'; hdr.style.marginBottom = '6px';
+        hdr.innerHTML = `<div class="title"><span class="icon" aria-hidden="true"><svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" fill=\"white\"><path d=\"M3 7.2v9.6c0 .5.3.9.7 1.1l7 3.9c.4.2.9.2 1.3 0l7-3.9c.4-.2.7-.6.7-1.1V7.2c0-.5-.3-.9-.7-1.1l-7-3.9c-.4-.2-.9-.2-1.3 0l-7 3.9c-.4.2-.7.6-.7 1.1zM12 3.1l6 3.3-6 3.3-6-3.3 6-3.3zM12 21.9l-6-3.3V11.3l6 3.3v7.3zM20 18.6l-6 3.3V14.6l6-3.3v7.3z\"/></svg></span>Produtos</div><div class="badge" id="produtosCount">0 itens</div>`;
+      }
+      // clear list and append header as first item
+      lista.innerHTML = '';
+      lista.appendChild(hdr);
+      // show header and update count
+      const cnt = document.getElementById('produtosCount');
+      if (hdr && cnt){ hdr.style.display='flex'; cnt.textContent = `${arr.length} ite${arr.length===1?'m':'ns'}`; }
+    }catch(e){ console.error('erro ao garantir header:', e); }
+    arr.forEach(p=>{
+      const li=document.createElement('li');
+      // choose stock for currently selected almox if available
+      const almoxAtual = almoxSelect.value ? String(almoxSelect.value) : null;
+      const porAlmox = (p.estdisponivel_por_almox || {});
+      const selectedStock = (almoxAtual && porAlmox[almoxAtual] !== undefined) ? porAlmox[almoxAtual] : (p.estdisponivel || 0);
+      li.innerHTML=`
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="product-title">${p.descricao}</div>
+          <div class="muted" style="font-size:13px">R$ ${fmt(p.precovenda)}</div>
+        </div>
+        <div class="product-sub">#${p.idproduto} • ${p.codbarras||'-'}</div>
+        <div class="stock-link">Estoque: ${fmt(selectedStock)}</div>`;
+      // abrir popup de detalhe/ajuste quando o produto for clicado
+      li.onclick=()=> openProductPopup(p);
+      lista.appendChild(li);
+    });
+  } catch(e){
+    console.error('Erro na busca:', e);
+    lista.innerHTML=`<li class="err">Erro ao buscar produtos: ${e.message || 'Verifique sua conexão'}</li>`;
+  }
+}
+
+/* ====== CARREGAR DETALHE ====== */
+async function carregarDetalhe(idproduto){
+  detalhe.textContent='Carregando…';
+  const empresa=empresaSelect.value;
+  const almox = almoxSelect.value || '';
+  if (!validateSearch()) { detalhe.innerHTML=`<div class="err">Selecione empresa e almoxarifado primeiro</div>`; return; }
+  try {
+    const r=await fetch(`${API_BASE}/produtos/${idproduto}/?empresa=${empresa}&idalmox=${encodeURIComponent(almox)}`);
+    const text = await r.text();
+    let p; try { p = JSON.parse(text); } catch {
+      console.error('Erro ao parsear detalhe:', text);
+      detalhe.innerHTML=`<div class="err">Erro ao carregar detalhes do produto</div>`; return;
+    }
+    produtoSel = p;
+    try { localStorage.setItem('ajuste_produto', String(p.idproduto)); } catch (e) {}
+    // calcular estoques (similar ao popup): mostrar apenas o estoque do almox selecionado
+    const almoxAtual = almoxSelect.value ? String(almoxSelect.value) : null;
+    const porAlmox = (p.estdisponivel_por_almox || {});
+    const selectedStock = (almoxAtual && porAlmox[almoxAtual] !== undefined) ? porAlmox[almoxAtual] : (p.estdisponivel || 0);
+
+    detalhe.innerHTML=`
+      <div style="font-size:20px;font-weight:bold;margin-bottom:8px">${p.descricao}</div>
+      <div class="muted" style="margin-bottom:16px">#${p.idproduto} • ${p.codbarras||'-'}</div>
+      <div class="stock-info">
+        <div>Preço venda: <strong>R$ ${fmt(p.precovenda)}</strong></div>
+        <div>Estoque: <strong id="stk">${fmt(selectedStock)}</strong></div>
+      </div>`;
+    ajusteBox.style.display='';
+    quantidadeAtual=1; updateQuantityDisplay();
+    setTimeout(()=>ajusteBox.scrollIntoView({behavior:'smooth'}),100);
+  } catch(e){
+    console.error('Erro no detalhe:', e);
+    detalhe.innerHTML=`<div class="err">Erro ao carregar produto: ${e.message || 'Tente novamente'}</div>`;
+  }
+  // (removed provisional stock fetch — we don't show "Estoque (com pendentes)" anymore)
+}
+
+/* ====== AJUSTE EM LOTE ====== */
+async function confirmarLote(){
+  if (!pendingItems.length) return;
+
+  const usr = getSavedUser();
+  if (!usr){
+    const pmsg = document.getElementById('pendingMsg');
+    if (pmsg) pmsg.innerHTML = '<span class="err">Faça login antes</span>';
+    showLoginModal();
+    return;
+  }
+
+  const empresa = empresaSelect.value;
+  const almoxVal = almoxSelect.value;
+  const idalmox = almoxVal && almoxVal!=='' ? parseInt(almoxVal) : 1;
+  const items = pendingItems.map(it=>({
+    idproduto: it.idproduto,
+    delta:     it.delta,
+    motivo:    ''
+  }));
+  const payload = {
+    empresa:       parseInt(empresa),
+    idalmox:       Array.isArray(idalmox) ? idalmox : parseInt(idalmox),
+    usuario_id:    parseInt(usr.id),
+    usuario_label: usr.label,
+    motivo:        'Ajuste via APP ajuste_estoque',
+    items
+  };
+
+  const btn  = document.getElementById('btnConfirmLote');
+  const pmsg = document.getElementById('pendingMsg');
+  const count = pendingItems.length;
+
+  btn.disabled = true;
+  if (pmsg) pmsg.innerHTML = '<div>Enviando inventário…</div>';
+
+  try {
+    const r  = await fetch(`${API_BASE}/ajustar_lote/`, {
+      method:  'POST',
+      headers: { 'Content-Type':'application/json' },
+      body:    JSON.stringify(payload)
+    });
+    const js = await r.json();
+    if (!r.ok) throw new Error(js.detail || r.statusText);
+
+    // Mensagem de sucesso (apenas no pmsg)
+    const okText = `<div class="ok">Inventário enviados (${count} ${count===1?'item':'itens'})</div>`;
+    if (pmsg) pmsg.innerHTML = okText;
+
+    // Se o backend retornou um mapa com saldos do almox padrão (1), usamos
+    // esse valor para atualizar o campo 'Estoque' (preto). Isso evita que
+    // o frontend some saldos entre almox e garante que o ajuste apareça
+    // imediatamente na UI.
+    const primaryMap = (js.primary_by_product || {});
+
+    // Atualizar pela primary_map quando possível (preferência para o almox 1)
+    Object.keys(primaryMap).forEach(pidKey => {
+      const pid = parseInt(pidKey);
+      const saldo = primaryMap[pidKey];
+      // atualizar lista à esquerda
+      document.querySelectorAll('#lista li').forEach(li => {
+        if (li.innerHTML.includes(`#${pid} •`)) {
+          const stockDiv = li.querySelector('div[style*="color:#06c"]');
+          if (stockDiv) stockDiv.textContent = `Estoque: ${fmt(saldo)}`;
+        }
+      });
+      // atualizar produto atualmente selecionado no detalhe/popup
+      if (produtoSel?.idproduto === pid) {
+        produtoSel.estdisponivel = saldo;
+        produtoSel.estdisponivel_total = saldo;
+        const stkEl = document.getElementById('stk'); if (stkEl) stkEl.textContent = fmt(saldo);
+        const prodStkEl = document.getElementById('prodStk'); if (prodStkEl) prodStkEl.textContent = fmt(saldo);
+      }
+    });
+
+    // Ainda atualizamos quaisquer saldos vindos em js.results (compatibilidade)
+    (js.results||[]).forEach(upd => {
+      // se results contém idalmox (formato novo), não sobrescrevemos o valor
+      // do almox padrão já aplicado acima; aqui atualizamos apenas as linhas
+      // que representam o saldo "contábil" ou outras informações.
+      const saldo = (upd.saldo !== undefined) ? upd.saldo : (upd.estdisponivel || 0);
+      document.querySelectorAll('#lista li').forEach(li => {
+        if (li.innerHTML.includes(`#${upd.idproduto} •`)) {
+          const stockDiv = li.querySelector('div[style*="color:#06c"]');
+          if (stockDiv) {
+            // se primary foi aplicado para este produto, não sobrescrever
+            if (!primaryMap.hasOwnProperty(String(upd.idproduto))) {
+              stockDiv.textContent = `Estoque: ${fmt(saldo)}`;
+            }
+          }
+        }
+      });
+
+      if (produtoSel?.idproduto === upd.idproduto) {
+        // só atualizar se primary_map não tiver o produto (evitar conflito)
+        if (!primaryMap.hasOwnProperty(String(upd.idproduto))) {
+          produtoSel.estdisponivel = saldo;
+          produtoSel.estdisponivel_total = saldo;
+          const stkEl = document.getElementById('stk'); if (stkEl) stkEl.textContent = fmt(saldo);
+          const prodStkEl = document.getElementById('prodStk'); if (prodStkEl) prodStkEl.textContent = fmt(saldo);
+        }
+      }
+    });
+
+    // Limpa lista pendentes
+    pendingItems.length = 0;
+    renderPending();
+
+  } catch(e){
+    const errText = `<span class="err">Erro no inventário: ${e.message||e}</span>`;
+    if (pmsg) pmsg.innerHTML = errText;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ====== EVENTOS ====== */
+btnBuscar.addEventListener('click', buscar);
+q.addEventListener('keydown', e=>{ if(e.key==='Enter') buscar(); });
+searchMode.addEventListener('change', updateSearchPlaceholder);
+btnIncrease.addEventListener('click', increaseQuantity);
+btnDecrease.addEventListener('click', decreaseQuantity);
+btnAdd.addEventListener('click', ()=>{
+  if (!produtoSel){
+    const pmsg = document.getElementById('pendingMsg');
+    if (pmsg) pmsg.innerHTML='<span class="err">Selecione um produto antes de adicionar.</span>';
+    return;
+  }
+  // abrir modal de confirmação de quantidade antes de adicionar
+  showQuantityConfirm('add');
+});
+btnRem.addEventListener('click', ()=>{
+  if (!produtoSel){
+    const pmsg = document.getElementById('pendingMsg');
+    if (pmsg) pmsg.innerHTML='<span class="err">Selecione um produto antes de remover.</span>';
+    return;
+  }
+  showQuantityConfirm('rem');
+});
+
+btnOpenLogin.addEventListener('click', ()=> carregarUsuariosModal().then(showLoginModal));
+btnModalLogin.addEventListener('click', doLogin);
+btnCancelLogin.addEventListener('click', hideLoginModal);
+modalSenha.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+btnLogoutTop.addEventListener('click', logoutAndShowLogin);
+loginOverlay.addEventListener('click', e=>{ if(e.target===loginOverlay) hideLoginModal(); });
+
+// Valida almoxarifado quando o select for alterado
+almoxSelect.addEventListener('change', validateAlmoxarifado);
+// Valida empresa quando o select for alterado
+empresaSelect.addEventListener('change', () => {
+  validateEmpresa();
+  lista.innerHTML = '<li class="muted">Selecione empresa e almoxarifado, depois busque os produtos</li>';
+});
+
+/* ====== INICIALIZAÇÃO ====== */
+(async function init(){
+  lista.innerHTML='<li class="muted"></li>';
+  updateQuantityDisplay();
+  renderPending();
+  await carregarEmpresas();
+  await carregarAlmoxarifados();
+  await carregarUsuários();
+  // Atualiza validação caso as seleções tenham sido restauradas do localStorage
+  try{ 
+    // if missing empresa/almox after restoring, open filters so user can fill them
+    const ok = validateSearch();
+    if (!ok){ openFilters(); }
+  }catch(e){}
+  const saved=getSavedUser();
+  if (saved) setCurrentUser(saved.id, saved.label);
+  else showLoginModal();
+  updateSearchPlaceholder();
+})();
+
+// Restaurar busca e searchMode e produto salvo
+try{
+  const savedQ = localStorage.getItem('ajuste_q'); if (savedQ) q.value = savedQ;
+  const savedMode = localStorage.getItem('ajuste_searchMode'); if (savedMode) searchMode.value = savedMode;
+  const savedProd = localStorage.getItem('ajuste_produto'); if (savedProd) {
+    // tentamos carregar detalhe do produto salvo
+    carregarDetalhe(parseInt(savedProd)).catch(()=>{});
+  }
+}catch(e){}
+
+// salvar q and searchMode on change
+q.addEventListener('input', ()=>{ try{ localStorage.setItem('ajuste_q', q.value); }catch(e){} });
+searchMode.addEventListener('change', ()=>{ try{ localStorage.setItem('ajuste_searchMode', searchMode.value); }catch(e){} });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register("{% static 'sw.js' %}")
+      .catch(err => console.error('SW register failed', err));
+  });
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('btnInstall').style.display = '';
+});
+document.getElementById('btnInstall').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+});
+
+</script>
+
+</body>
+</html>

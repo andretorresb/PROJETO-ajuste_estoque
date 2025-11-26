@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Inventário enviados</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== VARIÁVEIS E RESET ===== */
+        :root {
+            --primary: #ff6b00;
+            --primary-dark: #e66000;
+            --success: #10a37f;
+            --success-dark: #0d8f6f;
+            --danger: #dc3545;
+            --danger-dark: #c82333;
+            --light: #f8f9fa;
+            --dark: #333;
+            --muted: #666;
+            --border: #e6e6e6;
+            --border-light: #eee;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-hover: 0 3px 10px rgba(0,0,0,0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: system-ui, Segoe UI, Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #ffb347, #ff6b00);
+            color: var(--dark);
+            line-height: 1.5;
+            padding: 32px 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        .app-shell{
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 32px;
+            box-shadow: 0 25px 60px rgba(253, 252, 255, 0.35);
+            overflow: hidden;
+        }
+        
+        /* ===== LAYOUT ===== */
+        .container {
+            max-width: 100%;
+            padding: 24px 20px 40px;
+        }
+        
+        .header {
+            background: white;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header h1 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin: 0;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--primary);
+            padding: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        /* ===== CARDS ===== */
+        .card {
+            background: #fff;
+            padding: 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        
+        /* ===== FILTROS MINIMIZÁVEIS ===== */
+        .filters-card {
+            background: #fff;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        
+        .filters-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-light);
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .filters-header h2 {
+            font-size: 1.125rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--dark);
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+            color: var(--muted);
+        }
+        
+        .filters-body {
+            padding: 16px;
+        }
+        
+        .collapsed .filters-body {
+            display: none;
+        }
+        
+        .collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .filter-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        
+        select, input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.2s;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 768px){
+            body{
+                padding:0;
+                align-items:stretch;
+            }
+            .app-shell{
+                max-width:100%;
+                border-radius:0;
+                min-height:100vh;
+                box-shadow:none;
+            }
+            .container{
+                padding:20px 16px 40px;
+            }
+        }
+        
+        /* ===== BOTÕES ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover:not([disabled]) {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .btn:active:not([disabled]) {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .btn-primary:hover:not([disabled]) {
+            background: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        
+        .btn-success:hover:not([disabled]) {
+            background: var(--success-dark);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        
+        .btn-danger:hover:not([disabled]) {
+            background: var(--danger-dark);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover:not([disabled]) {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .btn-light {
+            background: var(--light);
+            color: var(--dark);
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-light:hover:not([disabled]) {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+        
+        .btn-full {
+            width: 100%;
+        }
+        
+        .btn-sm {
+            padding: 10px 16px;
+            font-size: 0.875rem;
+        }
+        
+        /* ===== BOTÕES DE AÇÃO ===== */
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 50px;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .action-btn:hover:not([disabled]) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .action-btn:active:not([disabled]) {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+        
+        .action-small {
+            padding: 8px 12px;
+            min-height: 38px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+        }
+        
+        .btn[disabled], .action-btn[disabled] {
+            opacity: 0.6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        /* ===== LISTA DE INVENTÁRIOS ===== */
+        .lote-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .lote-item {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-light);
+            background: white;
+        }
+        
+        .lote-item:last-child {
+            border-bottom: none;
+        }
+        
+        .lote-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 12px;
+        }
+        
+        .lote-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--dark);
+            flex: 1;
+        }
+        
+        /* ===== BADGES ===== */
+        .badge-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        
+        .badge-chip.aberto {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .badge-chip.efetivado {
+            background: #777;
+            color: #fff;
+        }
+        
+        .badge-chip.cancelado {
+            background: var(--danger);
+            color: #fff;
+        }
+        
+        .lote-info {
+            font-size: 0.875rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        
+        .lote-obs {
+            font-size: 0.875rem;
+            color: var(--dark);
+            margin-bottom: 12px;
+        }
+        
+        .lote-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch;
+        }
+        
+        /* ===== MODAIS ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            animation: fadeIn 0.2s ease;
+            padding: 16px;
+        }
+        
+        .modal {
+            background: #fff;
+            padding: 20px;
+            border-radius: var(--radius);
+            max-width: 360px;
+            width: 92%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+            text-align: center;
+            animation: slideUp 0.2s ease;
+        }
+        
+        .modal-lg {
+            max-width: 520px;
+            width: 100%;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: var(--dark);
+            margin: 0;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--muted);
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            margin-bottom: 16px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .modal-footer .btn {
+            min-width: 110px;
+        }
+        
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 18px;
+            background: rgba(0,0,0,0.85);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 999px;
+            z-index: 10000;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* ===== FORMULÁRIOS DE EDIÇÃO ===== */
+        .mov-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border-bottom: 1px solid var(--border-light);
+            padding: 10px 0;
+        }
+        
+        .mov-row .descr {
+            flex: 1;
+        }
+        
+        .mov-row input[type=number] {
+            width: 110px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: var(--radius-sm);
+            transition: border-color 0.2s;
+        }
+        
+        .mov-row input[type=number]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .mov-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* ===== ESTADOS ===== */
+        .hidden {
+            display: none !important;
+        }
+        
+        .muted {
+            color: var(--muted);
+        }
+        
+        /* ===== ANIMAÇÕES ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.30/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+    <div class="app-shell">
+    <!-- Cabeçalho -->
+    <div class="header">
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+        <h1>Inventário enviados</h1>
+        <div style="width: 40px;"></div> <!-- Espaço para alinhamento -->
+    </div>
+    
+    <div class="container">
+        <!-- Filtros Minimizáveis -->
+        <div class="filters-card" id="filters-card">
+            <div class="filters-header" id="filters-header">
+                <h2>
+                    <i class="fas fa-filter"></i> Filtros
+                </h2>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+            </div>
+            <div class="filters-body">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="empresaFilter">Empresa:</label>
+                        <select id="empresaFilter">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="situacaoFilter">Situação:</label>
+                        <select id="situacaoFilter" title="Filtrar por situação">
+                            <option value="">Todas</option>
+                            <option value="ABERTO">ABERTO</option>
+                            <option value="EFETIVADO">EFETIVADO</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="limit">Limite:</label>
+                        <select id="limit">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    
+                    <button id="btnRefresh" class="btn btn-primary btn-full">
+                        <i class="fas fa-sync-alt"></i> Atualizar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Lista de Lotes -->
+        <div class="card">
+            <ul id="listaLotes">
+                <li class="muted">Carregando…</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação -->
+    <div id="confirmOverlay" class="modal-overlay hidden">
+        <div class="modal">
+            <div id="confirmMsg" style="font-size:16px;margin-bottom:4px;font-weight:600">Confirma ação?</div>
+            <div class="modal-footer">
+                <button id="confirmCancel" class="btn btn-light btn-sm">Cancelar</button>
+                <button id="confirmOk" class="btn btn-primary btn-sm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div id="globalToast" class="toast hidden"></div>
+    
+    <!-- Modal de Edição -->
+    <div id="editOverlay" class="modal-overlay hidden">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 id="editTitle">Editar inventário</h3>
+                <button id="editCloseIcon" class="modal-close" type="button">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="editMsg" class="muted" style="margin-bottom:8px">Carregando movimentos…</div>
+                <div id="editMovList" style="max-height:50vh;overflow:auto;margin-bottom:12px"></div>
+                <div class="modal-footer">
+                    <button id="editClose" class="btn btn-light btn-sm" type="button">Fechar</button>
+                    <button id="editSave" class="btn btn-primary btn-sm">Salvar alterações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== FUNCIONALIDADE DOS FILTROS MINIMIZÁVEIS =====
+        document.addEventListener('DOMContentLoaded', function() {
+            const filtersHeader = document.getElementById('filters-header');
+            const filtersCard = document.getElementById('filters-card');
+            
+            if (filtersHeader && filtersCard) {
+                filtersHeader.addEventListener('click', function() {
+                    filtersCard.classList.toggle('collapsed');
+                });
+            }
+        });
+
+        // ===== CÓDIGO ORIGINAL JAVASCRIPT =====
+        const confirmOverlay = document.getElementById('confirmOverlay');
+        const confirmMsg = document.getElementById('confirmMsg');
+        const confirmOk = document.getElementById('confirmOk');
+        const confirmCancel = document.getElementById('confirmCancel');
+        const globalToast = document.getElementById('globalToast');
+        
+        function showToast(msg, timeout=2500){ 
+            globalToast.textContent = msg; 
+            globalToast.classList.remove('hidden'); 
+            setTimeout(()=>{ globalToast.classList.add('hidden'); }, timeout); 
+        }
+        
+        function showConfirm(message){
+            return new Promise((resolve)=>{
+                confirmMsg.textContent = message;
+                confirmOverlay.classList.remove('hidden');
+                function cleanup(){ 
+                    confirmOverlay.classList.add('hidden'); 
+                    confirmOk.removeEventListener('click', ok); 
+                    confirmCancel.removeEventListener('click', cancel); 
+                }
+                function ok(){ cleanup(); resolve(true); }
+                function cancel(){ cleanup(); resolve(false); }
+                confirmOk.addEventListener('click', ok);
+                confirmCancel.addEventListener('click', cancel);
+            });
+        }
+        
+        const editOverlay = document.getElementById('editOverlay');
+        const editMovList = document.getElementById('editMovList');
+        const editMsg = document.getElementById('editMsg');
+        const editTitle = document.getElementById('editTitle');
+        const editCloseIcon = document.getElementById('editCloseIcon');
+        const editCloseBtn = document.getElementById('editClose');
+        const editSave = document.getElementById('editSave');
+        let currentEdit = { empresa: null, idinventario: null, movs: [] };
+
+        function closeEditModal(){ 
+            editOverlay.classList.add('hidden'); 
+            editMovList.innerHTML=''; 
+            currentEdit.movs=[]; 
+        }
+        
+        [editCloseIcon, editCloseBtn].forEach(btn=>{
+            if(btn) btn.addEventListener('click', closeEditModal);
+        });
+        editOverlay.addEventListener('click', e=>{ 
+            if (e.target===editOverlay) closeEditModal(); 
+        });
+
+        function renderEditMovs(movs){
+            editMovList.innerHTML='';
+            if(!movs.length){ 
+                editMovList.innerHTML='<div class="muted">Nenhum movimento no inventário.</div>'; 
+                return; 
+            }
+            movs.forEach(m=>{
+                const div = document.createElement('div'); 
+                div.className='mov-row';
+                div.innerHTML = `
+                    <div class="descr">
+                        <strong>${m.descricao}</strong>
+                        <div class="muted" style="font-size:12px">#${m.idproduto}</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end">
+                        <input type="number" min="1" step="1" value="${m.qtde}" 
+                               data-idmov="${m.idmovimento}" class="editQt" />
+                        <div class="muted" style="font-size:11px;margin-top:2px">
+                            Estoque: ${fmt(m.estdisponivel)}
+                        </div>
+                    </div>
+                    <div class="mov-actions">
+                        <button class="btn btn-light action-small btnMarkRemove" 
+                                data-idmov="${m.idmovimento}">Remover</button>
+                    </div>`;
+                editMovList.appendChild(div);
+            });
+            
+            // attach remove handlers
+            document.querySelectorAll('.btnMarkRemove').forEach(b=>{
+                b.addEventListener('click', ()=>{
+                    const id = b.dataset.idmov; 
+                    const row = b.closest('.mov-row');
+                    if(!row) return; 
+                    
+                    if(row.dataset._removed==='1'){
+                        // desfazer
+                        row.style.opacity=''; 
+                        row.dataset._removed='0'; 
+                        b.textContent='Remover'; 
+                        b.classList.remove('btn-danger'); 
+                        b.classList.add('btn-light');
+                    } else {
+                        // marcar para remover
+                        row.style.opacity='0.5'; 
+                        row.dataset._removed='1';
+                        b.textContent='Desfazer'; 
+                        b.classList.remove('btn-light'); 
+                        b.classList.add('btn-danger');
+                    }
+                });
+            });
+        }
+
+        async function openEditModal(e){
+            const empresa = e.currentTarget.dataset.empresa;
+            const idinv = e.currentTarget.dataset.id;
+            editTitle.textContent = `Editar Inventário #${idinv} • Empresa ${empresa}`;
+            editMsg.textContent = 'Carregando movimentos…';
+            editOverlay.classList.remove('hidden');
+            currentEdit.empresa = empresa; 
+            currentEdit.idinventario = idinv; 
+            currentEdit.movs = [];
+            
+            try{
+                const r = await fetch(`${API_BASE}/lotes/${idinv}/movimentos/?empresa=${empresa}`);
+                if(!r.ok){ 
+                    editMsg.textContent = 'Erro ao carregar movimentos'; 
+                    return; 
+                }
+                const js = await r.json(); 
+                const movs = js.results || js;
+                currentEdit.movs = movs;
+                editMsg.textContent = '';
+                renderEditMovs(movs);
+            }catch(err){ 
+                editMsg.textContent = 'Erro: ' + (err.message||err); 
+            }
+        }
+
+        editSave.addEventListener('click', async ()=>{
+            const actions = [];
+            document.querySelectorAll('.mov-row').forEach(row=>{
+                const input = row.querySelector('.editQt');
+                if(!input) return;
+                const idmov = input.dataset.idmov;
+                
+                if(row.dataset._removed==='1'){
+                    actions.push({ action: 'delete', idmovimento: idmov });
+                    return;
+                }
+                
+                const newq = parseInt(input.value||'0',10);
+                const orig = currentEdit.movs.find(m=>String(m.idmovimento)===String(idmov));
+                if(orig && Number(orig.qtde)!==Number(newq)){
+                    actions.push({ action: 'update', idmovimento: idmov, qtde: newq });
+                }
+            });
+            
+            if(!actions.length){ 
+                editMsg.textContent = 'Nenhuma alteração detectada.'; 
+                return; 
+            }
+            
+            editSave.disabled = true; 
+            editMsg.textContent = 'Enviando alterações…';
+            
+            try{
+                const payload = { 
+                    empresa: currentEdit.empresa, 
+                    idinventario: currentEdit.idinventario, 
+                    actions 
+                };
+                const r = await fetch(`${API_BASE}/lotes/editar/`, { 
+                    method:'POST', 
+                    headers:{'Content-Type':'application/json'}, 
+                    body: JSON.stringify(payload) 
+                });
+                const js = await r.json();
+                
+                if(!r.ok){ 
+                    editMsg.textContent = 'Erro: ' + (js.detail || JSON.stringify(js)); 
+                    editSave.disabled=false; 
+                    return; 
+                }
+                
+                showToast('✓ Alterações aplicadas com sucesso');
+                closeEditModal();
+                carregar();
+            }catch(err){ 
+                editMsg.textContent = 'Erro: ' + (err.message||err); 
+            }finally{ 
+                editSave.disabled = false; 
+            }
+        });
+
+        const API_BASE = `${location.origin}/api/estoque`;
+        const EMPRESAS_API = `${location.origin}/api/empresas/`;
+        const lista = document.getElementById('listaLotes');
+        const empresaFilter = document.getElementById('empresaFilter');
+        const situacaoFilter = document.getElementById('situacaoFilter');
+        const limitSelect = document.getElementById('limit');
+        const btnRefresh = document.getElementById('btnRefresh');
+
+        async function carregarEmpresas(){
+            empresaFilter.innerHTML = '<option value="">Todas</option>';
+            try{
+                const r = await fetch(EMPRESAS_API); 
+                const js = await r.json();
+                (js.results||js).forEach(emp=>{
+                    const opt = document.createElement('option'); 
+                    opt.value = emp.codigo; 
+                    opt.textContent = `${emp.codigo} - ${emp.razaosocial||emp.nome}`;
+                    empresaFilter.appendChild(opt);
+                });
+                
+                // restaurar empresa salva
+                try{
+                    const saved = localStorage.getItem('ajuste_empresa');
+                    if (saved) {
+                        const opt = empresaFilter.querySelector(`option[value="${saved}"]`);
+                        if (opt) empresaFilter.value = saved;
+                    }
+                }catch(e){}
+            }catch(e){
+                empresaFilter.innerHTML = '<option>(erro)</option>';
+            }
+        }
+
+        empresaFilter.addEventListener('change', ()=>{
+            try{ 
+                localStorage.setItem('ajuste_empresa', String(empresaFilter.value)); 
+            }catch(e){}
+        });
+
+        function fmt(n){ 
+            return (Math.round((Number(n)||0)*100)/100).toFixed(2).replace('.',','); 
+        }
+
+        function formatAdjustment(value){
+            const num = Number(value);
+            if(Number.isNaN(num) || num === 0){
+                return fmt(0);
+            }
+            const prefix = num > 0 ? '+' : '-';
+            return `${prefix}${fmt(Math.abs(num))}`;
+        }
+
+        async function carregar(){
+            lista.innerHTML = '<li class="muted">Carregando…</li>';
+            const limit = limitSelect.value || '50';
+            const empresa = empresaFilter.value || '';
+            const situacao = (situacaoFilter && situacaoFilter.value) ? situacaoFilter.value : '';
+            const params = { limit, empresa };
+            if (situacao) params.situacao = situacao;
+            const qs = new URLSearchParams(params);
+            
+            try{
+                const r = await fetch(`${API_BASE}/lotes/?${qs.toString()}`);
+                const js = await r.json();
+                const arr = js.results || js;
+                
+                if(!arr.length){ 
+                    lista.innerHTML = '<li class="muted">Nenhum inventário encontrado.</li>'; 
+                    return; 
+                }
+                
+                lista.innerHTML = '';
+                arr.forEach(it=>{
+                    const li = document.createElement('li');
+                    li.className = 'lote-item fade-in';
+                    const situacaoUpper = String(it.situacao||'').toUpperCase();
+                    const aberto = situacaoUpper === 'ABERTO';
+                    const efetivado = situacaoUpper === 'EFETIVADO';
+                    const situacaoClass = String(it.situacao||'').toLowerCase();
+                    const badge = it.situacao ? 
+                      `<span class="badge-chip ${situacaoClass}">${it.situacao}</span>` : '';
+                    const registroLabel = `${(it.registrodata||'').trim()} ${(it.registrohora||'').trim()}`.trim()
+                        .replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    const usuarioLabel = (it.usuario||'')
+                        .replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    
+                    li.innerHTML = `
+                      <div class="lote-header">
+                        <div class="lote-title">
+                          <div><strong>Empresa ${it.empresa} • Inventário #${it.idinventario}</strong> ${badge}</div>
+                          <div class="lote-info">Almox: ${it.idalmox} • ${it.situacao} • ${it.usuario || ''}</div>
+                          <div class="lote-info">${it.registrodata || ''} ${it.registrohora || ''}</div>
+                          <div class="lote-obs">${it.obs || ''}</div>
+                        </div>
+                      </div>
+                      <div class="lote-actions">
+                        ${aberto ? `<button class="btn btn-success action-btn" data-empresa="${it.empresa}" data-id="${it.idinventario}"><i class="fas fa-check"></i> EFETIVAR</button>` : ''}
+                        ${aberto ? `<button class="btn btn-danger action-btn" data-empresa="${it.empresa}" data-id="${it.idinventario}"><i class="fas fa-times"></i> CANCELAR</button>` : ''}
+                        ${aberto ? `<button class="btn btn-outline action-btn" data-empresa="${it.empresa}" data-id="${it.idinventario}"><i class="fas fa-edit"></i> Editar inventário</button>` : ''}
+                        ${efetivado ? `<button class="btn btn-light action-btn btn-export-pdf" data-empresa="${it.empresa}" data-id="${it.idinventario}" data-usuario="${usuarioLabel}" data-registro="${registroLabel}" data-situacao="${situacaoUpper}"><i class="fas fa-file-pdf"></i> Exportar em PDF</button>` : ''}
+                      </div>`;
+                    lista.appendChild(li);
+                });
+                
+                // attach handlers
+                document.querySelectorAll('.btn-outline.action-btn').forEach(b=>
+                    b.addEventListener('click', openEditModal)
+                );
+                document.querySelectorAll('.btn-success.action-btn').forEach(b=>
+                    b.addEventListener('click', efetivar)
+                );
+                document.querySelectorAll('.btn-danger.action-btn').forEach(b=>
+                    b.addEventListener('click', cancelar)
+                );
+                document.querySelectorAll('.btn-export-pdf').forEach(b=>
+                    b.addEventListener('click', exportInventarioPdf)
+                );
+            }catch(e){ 
+                lista.innerHTML = `<li class="muted">Erro: ${e.message||e}</li>`; 
+            }
+        }
+
+        btnRefresh.addEventListener('click', carregar);
+        
+        if (situacaoFilter) situacaoFilter.addEventListener('change', ()=>{ 
+            try{ 
+                localStorage.setItem('lotes_situacao', situacaoFilter.value); 
+            }catch(e){}
+            carregar(); 
+        });
+        
+        empresaFilter.addEventListener('change', carregar);
+        limitSelect.addEventListener('change', carregar);
+
+        (async ()=>{ 
+            await carregarEmpresas();
+            
+            // restaurar situacao salva
+            try{
+                const savedSit = localStorage.getItem('lotes_situacao');
+                if (savedSit && situacaoFilter){
+                    const opt = situacaoFilter.querySelector(`option[value="${savedSit}"]`);
+                    if (opt) situacaoFilter.value = savedSit;
+                }
+            }catch(e){}
+            
+            carregar();
+        })();
+
+        async function efetivar(e){
+            const btn = e.currentTarget;
+            const empresa = btn.dataset.empresa;
+            const idinv = btn.dataset.id;
+            const ok = await showConfirm('Confirma EFETIVAR este inventário?');
+            if(!ok) return;
+            
+            const originalText = btn.textContent;
+            try{
+                btn.disabled = true; 
+                btn.textContent = 'Processando…';
+                
+                const r = await fetch(`${API_BASE}/lotes/efetivar/`, { 
+                    method:'POST', 
+                    headers:{'Content-Type':'application/json'}, 
+                    body: JSON.stringify({ empresa: empresa, idinventario: idinv }) 
+                });
+                const js = await r.json();
+                
+                if(r.ok){ 
+                    showToast('✓ inventário efetivado com sucesso'); 
+                    carregar(); 
+                }else{ 
+                    showToast('Erro: ' + (js.detail||JSON.stringify(js))); 
+                }
+            }catch(err){ 
+                showToast('Erro: ' + (err.message||err)); 
+            }finally{ 
+                btn.disabled = false; 
+                btn.textContent = originalText; 
+            }
+        }
+
+        async function cancelar(e){
+            const btn = e.currentTarget;
+            const empresa = btn.dataset.empresa;
+            const idinv = btn.dataset.id;
+            const ok = await showConfirm('Confirma CANCELAR este inventário?');
+            if(!ok) return;
+            
+            const originalText = btn.textContent;
+            try{
+                btn.disabled = true; 
+                btn.textContent = 'Processando…';
+                
+                const r = await fetch(`${API_BASE}/lotes/cancelar/`, { 
+                    method:'POST', 
+                    headers:{'Content-Type':'application/json'}, 
+                    body: JSON.stringify({ empresa: empresa, idinventario: idinv }) 
+                });
+                const js = await r.json();
+                
+                if(r.ok){ 
+                    showToast('✓ Inventário cancelado com sucesso'); 
+                    carregar(); 
+                }else{ 
+                    showToast('Erro: ' + (js.detail||JSON.stringify(js))); 
+                }
+            }catch(err){ 
+                showToast('Erro: ' + (err.message||err)); 
+            }finally{ 
+                btn.disabled = false; 
+                btn.textContent = originalText; 
+            }
+        }
+
+        async function exportInventarioPdf(e){
+            const btn = e.currentTarget;
+            const empresa = btn.dataset.empresa;
+            const idinv = btn.dataset.id;
+            const usuario = btn.dataset.usuario || '';
+            const situacao = btn.dataset.situacao || '';
+            const registro = btn.dataset.registro || '';
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gerando PDF…';
+            try{
+                const r = await fetch(`${API_BASE}/lotes/${idinv}/movimentos/?empresa=${empresa}`);
+                const js = await r.json();
+                if(!r.ok){
+                    throw new Error(js.detail || 'Não foi possível carregar os movimentos.');
+                }
+                const movs = js.results || [];
+                const ajustes = movs.filter(m=>Number(m.qtde));
+                if(!ajustes.length){
+                    showToast('Nenhum ajuste registrado para exportar.');
+                    return;
+                }
+                const jspdfLib = window.jspdf || window.jspPDF;
+                if(!jspdfLib){
+                    throw new Error('Biblioteca jsPDF não carregada.');
+                }
+                const { jsPDF } = jspdfLib;
+                if(!jsPDF){
+                    throw new Error('jsPDF não está disponível.');
+                }
+                const doc = new jsPDF({ unit:'pt', format:'a4' });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(16);
+                doc.setTextColor(0);
+                doc.text(`Inventário #${idinv} • Empresa ${empresa}`, 40, 40);
+                doc.setFontSize(10);
+                doc.text(`Usuário: ${usuario || '—'}`, 40, 58);
+                doc.text(`Emitido em ${new Date().toLocaleString('pt-BR')}`, 40, 72);
+                doc.text(`Status: ${situacao}`, 40, 86);
+                if(registro){
+                    doc.text(`Registro: ${registro}`, 40, 100);
+                }
+                const tableStartY = registro ? 130 : 120;
+                if(typeof doc.autoTable !== 'function'){
+                    throw new Error('autoTable não está disponível.');
+                }
+                const rows = ajustes.map((item, idx)=>[
+                    String(idx+1),
+                    item.idproduto ? String(item.idproduto) : '',
+                    item.descricao || '',
+                    formatAdjustment(item.qtde),
+                    fmt(item.estdisponivel),
+                ]);
+                doc.autoTable({
+                    startY: tableStartY,
+                    head: [['#','Código','Descrição','Ajuste','Estoque']],
+                    body: rows,
+                    styles: {
+                        font: 'helvetica',
+                        fontSize: 10,
+                        cellPadding: 6,
+                        halign: 'left',
+                        valign: 'middle',
+                    },
+                    headStyles: {
+                        fontStyle: 'bold',
+                        textColor: 30,
+                        fillColor: [240, 240, 240],
+                        lineWidth: 0.5,
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 28 },
+                        1: { cellWidth: 50 },
+                        2: { cellWidth: 270 },
+                        3: { halign: 'right', cellWidth: 80 },
+                        4: { halign: 'right', cellWidth: 60 },
+                    },
+                    theme: 'grid',
+                    alternateRowStyles: { fillColor: [255, 255, 255] },
+                    margin: { left: 40, right: 40 },
+                    showHead: 'everyPage',
+                });
+                const fileName = `inventario_${empresa}_${idinv}.pdf`;
+                doc.save(fileName);
+            }catch(err){
+                showToast('Erro: ' + (err.message || err));
+            }finally{
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+</script>
+    </div>
+</body>
+</html>

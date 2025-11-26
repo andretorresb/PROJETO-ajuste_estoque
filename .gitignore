@@ -1,0 +1,34 @@
+# ==== Python básico ====
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.pdb
+
+# ==== Virtualenv ====
+.venv/
+venv/
+ENV/
+
+# ==== Dependências/Build ====
+dist/
+build/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ==== PyInstaller (se usar build.py/.spec) ====
+*.spec
+
+# ==== Django ====
+# Banco local (não versionar)
+db.sqlite3
+db.sqlite
+*.sqlite3
+
+# ==== Logs e temporários ====
+*.log
+*.bak
+*.swp
+*.swo
