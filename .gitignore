@@ -10,7 +10,9 @@ __pycache__/
 .venv/
 venv/
 ENV/
-.env
+.env/
+env/
+env.bak/
 # ==== Dependências/Build ====
 dist/
 build/
